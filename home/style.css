@@ -16,7 +16,7 @@ body{
     position: absolute;
     z-index: 5;
     right: 20px;
-    top: calc(var(--rail) + 26 * var(--n));
+    top: 100px;
     height: max(26px, calc(30 * var(--n)));
     padding: 0 calc(14 * var(--n));
     display: flex;
