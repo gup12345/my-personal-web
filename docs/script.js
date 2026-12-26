@@ -319,3 +319,55 @@ renderer.setAnimationLoop(() => {
   cable.position.set(x, topY - length / 2, 6);
   renderer.render(scene, camera);
 });
+async function roundIntro() {
+  const TURNS = 1;
+  const SPIN_TIME = 2600;
+  const LINE_TIME = 1100;
+  const SMALL = .75;
+
+  busy = true;
+
+  const centerX = innerWidth / 2;
+  const centerY = -innerHeight * .48;
+  const radius = Math.min(innerWidth * .32, innerHeight * .28);
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+
+  containers.forEach(c => {
+    if (!c.shell) {
+      c.shell = new THREE.Group();
+      c.shell.add(...c.g.children);
+      c.g.add(c.shell);
+    }
+    c.shell.visible = false;
+  });
+
+  const place = (c, turn, line, size) => {
+    const angle = Math.PI / 2 - c.index * Math.PI * 2 / containers.length - turn;
+    const x = centerX + Math.cos(angle) * radius;
+    const y = centerY + Math.sin(angle) * radius;
+    c.shell.position.set((x - c.home.x) / c.k * (1 - line), (y - c.home.y) / c.k * (1 - line), 0);
+    c.shell.scale.setScalar(Math.max(.001, size));
+  };
+
+  await wait(500);
+
+  await Promise.all(containers.map(async (c, i) => {
+    await wait(i * 140);
+    place(c, 0, 0, 0);
+    c.shell.visible = true;
+    await tween(500, t => place(c, 0, 0, SMALL * t));
+  }));
+
+  await tween(SPIN_TIME, (_, t) => {
+    const smooth = t * t * (3 - 2 * t);
+    containers.forEach(c => place(c, smooth * Math.PI * 2 * TURNS, 0, SMALL));
+  });
+
+  await wait(250);
+
+  await tween(LINE_TIME, t => containers.forEach(c => place(c, Math.PI * 2 * TURNS, t, SMALL + (1 - SMALL) * t)));
+
+  busy = false;
+}
+
+roundIntro();
