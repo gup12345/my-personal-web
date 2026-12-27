@@ -946,5 +946,5 @@ async function playIntro() {
 
   const starts = containers.map((container, index) => {
     const angle = (index / containers.length) * Math.PI * 2;
-
-    con
+    const bottom = height * .88 -
+  row * (HEIGHT * size + 12);
