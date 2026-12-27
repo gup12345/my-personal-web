@@ -1,6 +1,6 @@
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+ async function start() {
+const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
 const TURNS = 1;
 const SPIN_TIME = 2600;
 const LINE_TIME = 1100;
@@ -48,9 +48,13 @@ style.textContent = `
 document.head.appendChild(style);
 
 const L = 170, H = 100, D = 88, T = 4;
-const stage = document.querySelector('.stage');
-const canvas = document.getElementById('gl');
-const card = document.getElementById('card');
+const need = (selector, tag, id, parent) => document.querySelector(selector) || parent.appendChild(Object.assign(document.createElement(tag), { id, className: id === 'card' ? 'card' : '' }));
+const stage = document.querySelector('.stage') || document.body;
+const canvas = need('#gl', 'canvas', 'gl', stage);
+const card = need('#card', 'div', 'card', stage);
+canvas.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100vh;z-index:2';
+card.style.position = 'absolute';
+card.style.zIndex = 3;
 const pill = document.querySelector('.pill');
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -76,11 +80,11 @@ const rail = add(new THREE.CylinderGeometry(6.5, 6.5, 9000, 24), steel, scene);
 rail.rotation.z = Math.PI / 2;
 const trolley = new THREE.Group();
 scene.add(trolley);
-add(new RoundedBoxGeometry(62, 30, 30, 4, 7), steel, trolley);
+add(box(62, 30, 30), steel, trolley);
 const cable = add(new THREE.CylinderGeometry(2.4, 2.4, 1, 10), mat('#D9D6D0'), scene);
 const hook = new THREE.Group();
 scene.add(hook);
-add(new RoundedBoxGeometry(58, 22, 30, 3, 6), steel, hook, 0, 11);
+add(box(58, 22, 30), steel, hook, 0, 11);
 add(box(90, 6, 10), steel, hook, 0, 2);
 
 function stripes() {
@@ -165,7 +169,7 @@ function layout() {
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
 
-  railY = -(document.querySelector('header').offsetHeight + 18);
+  railY = -((document.querySelector('header')?.offsetHeight ?? 58) + 18);
   idleY = railY - 115;
   rail.position.set(w / 2, railY, -10);
   document.documentElement.style.setProperty('--rail', -railY + 'px');
@@ -414,3 +418,8 @@ async function intro() {
 }
 
 intro();
+}
+
+const fail = error => document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;left:10px;bottom:10px;z-index:99;max-width:95%;white-space:pre-wrap;background:#fff;color:#c00;padding:12px">${error.message || error}</pre>`);
+const run = () => start().catch(fail);
+document.readyState === 'loading' ? addEventListener('DOMContentLoaded', run) : run();
