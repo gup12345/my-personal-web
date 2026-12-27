@@ -172,3 +172,41 @@ script {
 .card p{margin:calc(10*var(--c)) 0 0; font-size:max(11px,calc(15*var(--c))); line-height:1.45}
 .card a{pointer-events:auto; color:#168BFF; font-weight:800}
 .pill.away{opacity:0}
+#gl {
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+header {
+    position: relative;
+}
+
+.card {
+    touch-action: auto;
+}
+
+@media (max-width: 600px) {
+    .logo {
+        font-size: 23px;
+        padding: 14px;
+    }
+
+    .contact-link {
+        right: 14px;
+        top: 17px;
+        font-size: 12px;
+    }
+
+    .pill {
+        right: 12px;
+        top: 110px;
+        letter-spacing: .12em;
+    }
+
+    .eyebrow-rv {
+        left: 12px;
+        font-size: 10px;
+        letter-spacing: .12em;
+    }
+}
