@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-// Portfolio information
 const EMAIL = 'sakshamgupta3512@gmail.com';
 
 const DATA = [
@@ -99,7 +98,6 @@ const DATA = [
   }
 ];
 
-// Make the information lists
 function makeList(items) {
   return `<ul class="list">
     ${items.map(([icon, name, note]) => `
@@ -112,7 +110,7 @@ function makeList(items) {
   </ul>`;
 }
 
-// Extra styles for the opened containers
+// Styles for the opened container
 const style = document.createElement('style');
 
 style.textContent = `
@@ -225,7 +223,7 @@ style.textContent = `
 
 document.head.appendChild(style);
 
-// Basic scene settings
+// Scene setup
 const WIDTH = 170;
 const HEIGHT = 100;
 const DEPTH = 88;
@@ -241,7 +239,7 @@ const renderer = new THREE.WebGLRenderer({
   alpha: true
 });
 
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
 const scene = new THREE.Scene();
 
@@ -253,7 +251,6 @@ const sunlight = new THREE.DirectionalLight(0xfffaf4, .78);
 sunlight.position.set(-500, 1500, 1100);
 scene.add(sunlight);
 
-// Materials and objects
 function material(color, map = null) {
   return new THREE.MeshStandardMaterial({
     color,
@@ -275,6 +272,7 @@ function makeBox(w, h, d) {
 
 const steel = material('#E4E1DC');
 
+// Crane rail
 const rail = addMesh(
   new THREE.CylinderGeometry(6.5, 6.5, 9000, 24),
   steel,
@@ -283,7 +281,7 @@ const rail = addMesh(
 
 rail.rotation.z = Math.PI / 2;
 
-// Crane
+// Crane trolley
 const trolley = new THREE.Group();
 scene.add(trolley);
 
@@ -293,12 +291,14 @@ addMesh(
   trolley
 );
 
+// Crane cable
 const cable = addMesh(
   new THREE.CylinderGeometry(2.4, 2.4, 1, 10),
   material('#D9D6D0'),
   scene
 );
 
+// Crane hook
 const hook = new THREE.Group();
 scene.add(hook);
 
@@ -311,13 +311,13 @@ addMesh(
 
 addMesh(makeBox(90, 6, 10), steel, hook, 0, 2);
 
-// Container stripe texture
+// Container stripes
 function makeStripes() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 16;
-  canvas.height = 4;
+  const textureCanvas = document.createElement('canvas');
+  textureCanvas.width = 16;
+  textureCanvas.height = 4;
 
-  const ctx = canvas.getContext('2d');
+  const ctx = textureCanvas.getContext('2d');
 
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, 16, 4);
@@ -325,7 +325,7 @@ function makeStripes() {
   ctx.fillStyle = '#bbb';
   ctx.fillRect(0, 0, 6, 4);
 
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = new THREE.CanvasTexture(textureCanvas);
 
   texture.wrapS = THREE.RepeatWrapping;
   texture.repeat.x = 14;
@@ -336,14 +336,14 @@ function makeStripes() {
 
 const stripes = makeStripes();
 
-// Text on each container
+// Container labels
 function makeLabel(data, index) {
-  const canvas = document.createElement('canvas');
+  const labelCanvas = document.createElement('canvas');
 
-  canvas.width = 1024;
-  canvas.height = 582;
+  labelCanvas.width = 1024;
+  labelCanvas.height = 582;
 
-  const ctx = canvas.getContext('2d');
+  const ctx = labelCanvas.getContext('2d');
 
   ctx.fillStyle = '#fff';
 
@@ -359,13 +359,13 @@ function makeLabel(data, index) {
   ctx.font = '900 48px Archivo, sans-serif';
   ctx.fillText('TAP TO OPEN →', 60, 540, 900);
 
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = new THREE.CanvasTexture(labelCanvas);
   texture.colorSpace = THREE.SRGBColorSpace;
 
   return texture;
 }
 
-// Build one container
+// Build a container
 function createContainer(data, index) {
   const group = new THREE.Group();
   scene.add(group);
@@ -374,20 +374,30 @@ function createContainer(data, index) {
   const inside = material(data.bg);
   const frame = material(data.color);
 
-  addMesh(makeBox(WIDTH, HEIGHT, THICKNESS),
-    inside, group, 0, 0, -DEPTH / 2);
+  addMesh(
+    makeBox(WIDTH, HEIGHT, THICKNESS),
+    inside, group, 0, 0, -DEPTH / 2
+  );
 
-  addMesh(makeBox(WIDTH, THICKNESS, DEPTH),
-    frame, group, 0, HEIGHT / 2);
+  addMesh(
+    makeBox(WIDTH, THICKNESS, DEPTH),
+    frame, group, 0, HEIGHT / 2
+  );
 
-  addMesh(makeBox(WIDTH, THICKNESS, DEPTH),
-    frame, group, 0, -HEIGHT / 2);
+  addMesh(
+    makeBox(WIDTH, THICKNESS, DEPTH),
+    frame, group, 0, -HEIGHT / 2
+  );
 
-  addMesh(makeBox(THICKNESS, HEIGHT, DEPTH),
-    outer, group, -WIDTH / 2);
+  addMesh(
+    makeBox(THICKNESS, HEIGHT, DEPTH),
+    outer, group, -WIDTH / 2
+  );
 
-  addMesh(makeBox(THICKNESS, HEIGHT, DEPTH),
-    outer, group, WIDTH / 2);
+  addMesh(
+    makeBox(THICKNESS, HEIGHT, DEPTH),
+    outer, group, WIDTH / 2
+  );
 
   const doors = [-1, 1].map(side => {
     const pivot = new THREE.Group();
@@ -415,7 +425,6 @@ function createContainer(data, index) {
     0, 0, DEPTH / 2 + THICKNESS
   );
 
-  // Used to identify a container when it is clicked
   group.traverse(object => {
     object.userData.index = index;
   });
@@ -449,10 +458,10 @@ let idleY = 0;
 const openedPosition = new THREE.Vector3();
 const openedScale = new THREE.Vector3();
 
-// Position everything according to screen size
+// Set positions for the current screen
 function layout() {
-  const width = innerWidth;
-  const height = innerHeight;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
 
   renderer.setSize(width, height, false);
 
@@ -480,10 +489,7 @@ function layout() {
 
   rail.position.set(width / 2, railY, -10);
 
-  document.documentElement.style.setProperty(
-    '--rail',
-    -railY + 'px'
-  );
+  document.documentElement.style.setProperty('--rail', -railY + 'px');
 
   const columns = width < 800 ? 4 : 7;
 
@@ -503,8 +509,8 @@ function layout() {
     const x = width / 2 +
       (index % columns - (itemsInRow - 1) / 2) * 190 * size;
 
-    const bottom = height - width * .14 -
-      row * (HEIGHT * size + 6);
+    const bottom = height * .88 -
+      row * (HEIGHT * size + 12);
 
     container.scale = size;
 
@@ -558,8 +564,10 @@ function layout() {
   }
 }
 
-// Position the HTML content on the opened container
+// Place the HTML card over the open container
 function positionCard() {
+  if (!opened) return;
+
   const { position, scale } = opened.group;
 
   function projectPoint(x, y) {
@@ -572,8 +580,8 @@ function positionCard() {
     point.project(camera);
 
     return [
-      (point.x + 1) / 2 * innerWidth,
-      (1 - point.y) / 2 * innerHeight
+      (point.x + 1) / 2 * window.innerWidth,
+      (1 - point.y) / 2 * window.innerHeight
     ];
   }
 
@@ -600,13 +608,15 @@ function positionCard() {
 
   card.style.setProperty('--c', size);
 
-  while (inner.offsetHeight > bottom - top - 30 && size > .4) {
-    size *= .95;
-    card.style.setProperty('--c', size);
+  if (inner) {
+    while (inner.offsetHeight > bottom - top - 30 && size > .4) {
+      size *= .95;
+      card.style.setProperty('--c', size);
+    }
   }
 }
 
-// Smooth animation helper
+// Small animation helper
 function animate(duration, callback) {
   return new Promise(resolve => {
     const start = performance.now();
@@ -632,7 +642,7 @@ function animate(duration, callback) {
   });
 }
 
-// Open and close container doors
+// Open or close the container doors
 function moveDoors(container, amount) {
   container.doors[0].rotation.y = -2.1 * amount;
   container.doors[1].rotation.y = 2.1 * amount;
@@ -640,7 +650,7 @@ function moveDoors(container, amount) {
   container.sign.visible = amount < .1;
 }
 
-// Crane picks up a container
+// Pick up a container
 async function pickUp(container) {
   const startX = crane.x;
   const startY = crane.y;
@@ -702,12 +712,14 @@ async function pickUp(container) {
   positionCard();
 
   card.classList.add('on');
-  pill.classList.add('away');
+  pill?.classList.add('away');
 }
 
-// Crane puts the container back
+// Put the open container back
 async function putDown() {
   const container = opened;
+
+  if (!container) return;
 
   opened = null;
 
@@ -738,6 +750,8 @@ async function putDown() {
     );
   });
 
+  container.group.rotation.set(0, 0, 0);
+
   crane.x = container.home.x;
   crane.y = container.home.y + HEIGHT / 2 * container.scale;
 
@@ -749,10 +763,10 @@ async function putDown() {
     crane.y = startY + (idleY - startY) * t;
   });
 
-  pill.classList.remove('away');
+  pill?.classList.remove('away');
 }
 
-// Handle container selection
+// Open a selected container
 async function showContainer(container) {
   if (busy) return;
 
@@ -771,20 +785,19 @@ async function showContainer(container) {
   busy = false;
 }
 
-// Detect which container is under the pointer
+// Find the container under the pointer
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
 
 function getContainer(event) {
   mouse.set(
-    event.clientX / innerWidth * 2 - 1,
-    1 - event.clientY / innerHeight * 2
+    event.clientX / window.innerWidth * 2 - 1,
+    1 - event.clientY / window.innerHeight * 2
   );
 
   raycaster.setFromCamera(mouse, camera);
 
   const objects = containers.map(item => item.group);
-
   const result = raycaster.intersectObjects(objects, true);
 
   if (!result.length) return null;
@@ -794,7 +807,7 @@ function getContainer(event) {
   return containers[index] || null;
 }
 
-// Mouse and mobile touch interaction
+// Mouse and touch controls
 let pointerStart = null;
 
 canvas.addEventListener('pointerdown', event => {
@@ -803,7 +816,7 @@ canvas.addEventListener('pointerdown', event => {
     y: event.clientY,
     id: event.pointerId
   };
-}, { passive: true });
+});
 
 canvas.addEventListener('pointerup', event => {
   if (!pointerStart || pointerStart.id !== event.pointerId) {
@@ -817,7 +830,6 @@ canvas.addEventListener('pointerup', event => {
 
   pointerStart = null;
 
-  // Ignore swipes and accidental movements
   if (distance > 12) return;
 
   if (event.pointerType === 'mouse' && event.button !== 0) {
@@ -830,47 +842,49 @@ canvas.addEventListener('pointerup', event => {
     event.preventDefault();
     showContainer(container);
   }
-}, { passive: false });
+});
 
 canvas.addEventListener('pointercancel', () => {
   pointerStart = null;
 });
 
-// Hover effect only for mouse users
 canvas.addEventListener('pointermove', event => {
   if (event.pointerType !== 'mouse') return;
 
   hovered = getContainer(event);
-
   canvas.style.cursor = hovered ? 'pointer' : 'default';
 });
 
-// Connect the navigation links
+canvas.addEventListener('pointerleave', () => {
+  hovered = null;
+  canvas.style.cursor = 'default';
+});
+
+// Navigation links
 document.querySelectorAll('#nav-links a, .contact-link').forEach(link => {
   link.addEventListener('click', event => {
     event.preventDefault();
 
     const id = link.getAttribute('href').slice(1);
-
     const container = containers.find(item => item.id === id);
 
     showContainer(container || null);
   });
 });
 
-// Connect the hidden accessibility buttons too
+// Hidden menu buttons
 document.querySelectorAll('#menu button').forEach((button, index) => {
   button.addEventListener('click', () => {
     showContainer(containers[index] || null);
   });
 });
 
-// Update positions when screen size changes
+// Resize the scene
 window.addEventListener('resize', layout);
 
 layout();
 
-// Main animation loop
+// Main animation
 renderer.setAnimationLoop(() => {
   containers.forEach(container => {
     if (container === selected) return;
@@ -906,36 +920,31 @@ renderer.setAnimationLoop(() => {
   }
 
   const cableTop = railY - 31;
-  const length = Math.max(1, cableTop - y - 24);
+  const length = Math.max(10, cableTop - y - 24);
 
-  trolley.position.set(x, railY - 6, 6);
-  hook.position.set(x, y, 6);
+  trolley.position.set(x, railY - 6, 8);
+  hook.position.set(x, y, 8);
 
-  cable.scale.y = length;
-  cable.position.set(x, cableTop - length / 2, 6);
+  cable.visible = true;
+  cable.scale.set(1, length, 1);
+  cable.position.set(x, cableTop - length / 2, 8);
 
   renderer.render(scene, camera);
 });
 
 // Intro animation
 async function playIntro() {
-  const spinTime = 2600;
-  const lineTime = 1100;
-  const smallSize = .75;
-
   busy = true;
 
-  const centerX = innerWidth / 2;
-  const centerY = -innerHeight * .48;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
 
-  const radius = Math.min(
-    innerWidth * .32,
-    innerHeight * .28
-  );
+  const centerX = width / 2;
+  const centerY = -height / 2;
 
-  function wait(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  }
+  const radius = Math.min(width * .32, height * .28);
 
-  containers.forEach(container => {
-    container.shel
+  const starts = containers.map((container, index) => {
+    const angle = (index / containers.length) * Math.PI * 2;
+
+    con
